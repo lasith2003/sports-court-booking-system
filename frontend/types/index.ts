@@ -221,15 +221,22 @@ export interface Review {
 }
 
 // ── Admin Stats ────────────────────────────────────────────────
+// Matches the actual shape returned by backend admin.service.ts getStats()
 
 export interface AdminStats {
-  totalUsers: number;
-  totalVenues: number;
-  totalCourts: number;
-  totalBookings: number;
-  totalRevenue: number;
-  pendingBookings: number;
-  recentBookings: Booking[];
+  users: number;
+  venues: number;
+  courts: number;
+  bookings: {
+    total: number;
+    pending: number;
+    confirmed: number;
+    cancelled: number;
+  };
+  revenue: {
+    totalPaid: number | string; // Prisma Decimal serialized as string
+    currency: string;
+  };
 }
 
 // ── API Error Response ─────────────────────────────────────────

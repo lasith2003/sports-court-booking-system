@@ -269,7 +269,7 @@ export const adminApi = {
   getBookings: () => api.get<Booking[]>('/admin/bookings'),
 
   cancelBooking: (id: string) =>
-    api.patch<Booking>(`/admin/bookings/${id}/cancel`),
+    api.patch<{ message: string; booking: Booking }>(`/admin/bookings/${id}/cancel`),
 };
 
 // ── Default Export ───────────────────────────────────────────────

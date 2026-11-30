@@ -149,12 +149,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // ── Role-based redirect ───────────────────────────────────────
 
   function redirectByRole(role: string) {
+    // If there's a ?next= param, use it (for auth guard redirects)
+    const next = typeof window !== 'undefined'
+      ? new URLSearchParams(window.location.search).get('next')
+      : null;
+
+    if (next) {
+      router.push(decodeURIComponent(next));
+      return;
+    }
+
     switch (role) {
       case 'ADMIN':
-        router.push('/admin/dashboard');
+        router.push('/admin');
         break;
       case 'VENUE_OWNER':
-        router.push('/dashboard');
+        router.push('/owner');
         break;
       case 'CUSTOMER':
       default:

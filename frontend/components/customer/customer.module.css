@@ -1,0 +1,534 @@
+/* ================================================================
+   CourtHub — Customer Component Styles
+   Shared: CourtCard, SlotPicker, BookingCard
+   ================================================================ */
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   COURT CARD
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.courtCard {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.25s var(--ease-spring), box-shadow 0.25s ease, border-color 0.25s ease;
+  animation: fadeInUp 0.5s var(--ease-spring) both;
+}
+
+.courtCard:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-xl), 0 0 30px hsla(158, 80%, 42%, 0.1);
+  border-color: var(--color-border-light);
+}
+
+/* ── Image Area ── */
+.courtCardImage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+}
+
+.courtCardImage img {
+  transition: transform 0.4s ease;
+}
+
+.courtCard:hover .courtCardImage img {
+  transform: scale(1.05);
+}
+
+.courtCardPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg-hover));
+}
+
+.courtCardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, hsla(222, 47%, 8%, 0.6) 0%, transparent 60%);
+  z-index: 1;
+}
+
+.courtCardBadge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 2;
+  padding: var(--space-1) var(--space-3);
+  background: hsla(222, 47%, 8%, 0.75);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+/* ── Body ── */
+.courtCardBody {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+}
+
+.courtCardName {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin: 0;
+  line-height: 1.3;
+}
+
+.courtCardVenue {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.courtCardVenue svg {
+  flex-shrink: 0;
+  color: var(--color-brand-primary);
+}
+
+.courtCardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.courtCardPrice {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-brand-primary);
+}
+
+.courtCardPrice span {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-normal);
+  color: var(--color-text-muted);
+}
+
+.courtCardCta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-brand-primary);
+  transition: gap 0.2s ease;
+}
+
+.courtCard:hover .courtCardCta {
+  gap: var(--space-2);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SLOT PICKER
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.slotPicker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ── Date Tabs ── */
+.dateTabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: none;
+}
+
+.dateTabs::-webkit-scrollbar {
+  display: none;
+}
+
+.dateTab {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 80px;
+}
+
+.dateTab:hover {
+  border-color: var(--color-border-light);
+  background: var(--color-bg-hover);
+}
+
+.dateTabActive {
+  border-color: var(--color-brand-primary);
+  background: var(--color-brand-primary-light);
+  box-shadow: 0 0 12px hsla(158, 80%, 42%, 0.2);
+}
+
+.dateTabLabel {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.dateTabActive .dateTabLabel {
+  color: var(--color-brand-primary);
+}
+
+.dateTabDay {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+}
+
+/* ── Slot Grid ── */
+.slotGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-3);
+}
+
+.slotBtn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.slotBtn:hover:not(.slotBooked) {
+  border-color: var(--color-border-light);
+  background: var(--color-bg-hover);
+}
+
+.slotAvailable {
+  cursor: pointer;
+}
+
+.slotSelected {
+  border-color: var(--color-brand-primary) !important;
+  background: var(--color-brand-primary-light) !important;
+  box-shadow: 0 0 12px hsla(158, 80%, 42%, 0.25);
+}
+
+.slotBooked {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: var(--color-bg-surface);
+}
+
+.slotTime {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.slotSelected .slotTime {
+  color: var(--color-brand-primary);
+}
+
+.slotEndTime {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.slotStatus {
+  font-size: 10px;
+  font-weight: var(--weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.slotAvailable .slotStatus {
+  color: var(--color-brand-primary);
+}
+
+.slotBooked .slotStatus {
+  color: var(--color-error);
+}
+
+.slotSelected .slotStatus {
+  color: var(--color-brand-primary);
+}
+
+/* ── Loading ── */
+.slotLoading {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-3);
+}
+
+.slotSkeleton {
+  height: 72px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-elevated);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* ── Summary ── */
+.slotSummary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-brand-primary-light);
+  border: 1px solid hsla(158, 80%, 42%, 0.3);
+  border-radius: var(--radius-xl);
+}
+
+.slotSummaryText {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.slotSummaryLabel {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.slotSummaryValue {
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-primary);
+}
+
+.slotSummaryPrice {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-brand-primary);
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   BOOKING CARD
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.bookingCard {
+  display: grid;
+  grid-template-columns: 100px 1fr auto;
+  gap: var(--space-5);
+  align-items: center;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: fadeInUp 0.4s var(--ease-spring) both;
+}
+
+.bookingCard:hover {
+  border-color: var(--color-border-light);
+  box-shadow: var(--shadow-md);
+}
+
+.bookingThumb {
+  position: relative;
+  width: 100px;
+  height: 80px;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background: var(--color-bg-elevated);
+  flex-shrink: 0;
+}
+
+.bookingThumbPlaceholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  background: linear-gradient(135deg, var(--color-bg-elevated), var(--color-bg-hover));
+}
+
+.bookingInfo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bookingCourtName {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bookingVenue {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.bookingMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+.bookingMetaItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.bookingMetaItem svg {
+  color: var(--color-brand-primary);
+  flex-shrink: 0;
+}
+
+.bookingActions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.bookingPrice {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-bold);
+  color: var(--color-brand-primary);
+}
+
+/* ── Status Badge ── */
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.statusPending {
+  background: hsla(38, 92%, 50%, 0.15);
+  color: hsl(38, 92%, 60%);
+  border: 1px solid hsla(38, 92%, 50%, 0.3);
+}
+
+.statusConfirmed {
+  background: hsla(142, 71%, 45%, 0.15);
+  color: hsl(142, 71%, 55%);
+  border: 1px solid hsla(142, 71%, 45%, 0.3);
+}
+
+.statusCancelled {
+  background: hsla(0, 84%, 60%, 0.15);
+  color: hsl(0, 84%, 70%);
+  border: 1px solid hsla(0, 84%, 60%, 0.3);
+}
+
+.statusCompleted {
+  background: hsla(217, 91%, 60%, 0.15);
+  color: hsl(217, 91%, 70%);
+  border: 1px solid hsla(217, 91%, 60%, 0.3);
+}
+
+.cancelBtn {
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid hsla(0, 84%, 60%, 0.4);
+  background: transparent;
+  color: hsl(0, 84%, 65%);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: var(--font-body);
+}
+
+.cancelBtn:hover {
+  background: hsla(0, 84%, 60%, 0.1);
+  border-color: hsl(0, 84%, 60%);
+}
+
+/* Mobile Booking Card */
+@media (max-width: 640px) {
+  .bookingCard {
+    grid-template-columns: 80px 1fr;
+    grid-template-rows: auto auto;
+  }
+
+  .bookingActions {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-3);
+  }
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SPORT BADGE (shared)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+.sportBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  border: 1px solid currentColor;
+}
+
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   SHARED ANIMATIONS
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
