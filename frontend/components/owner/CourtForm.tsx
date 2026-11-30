@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { courtsApi } from '@/lib/api';
+import { ImageUpload } from '@/components/ui';
 import { SportType } from '@/types';
 import type { Court } from '@/types';
 import styles from './owner.module.css';
@@ -22,7 +23,7 @@ const courtSchema = z.object({
   pricePerHour: z.number({ message: 'Price is required' }).min(1, 'Price must be at least 1'),
   openingTime:  z.string().regex(/^\d{2}:\d{2}$/, 'Must be HH:MM format'),
   closingTime:  z.string().regex(/^\d{2}:\d{2}$/, 'Must be HH:MM format'),
-  imageUrl:     z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  imageUrl:     z.string().optional().or(z.literal('')),
 });
 
 // Explicitly typed so resolver matches the form field values
@@ -64,6 +65,8 @@ export function CourtForm({ venueId, court, onSuccess, onClose }: CourtFormProps
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<CourtFormValues>({
     resolver: zodResolver(courtSchema),
@@ -187,14 +190,13 @@ export function CourtForm({ venueId, court, onSuccess, onClose }: CourtFormProps
               {errors.closingTime && <p className={styles.formError}>{errors.closingTime.message}</p>}
             </div>
 
-            {/* Image URL */}
+            {/* Image Upload */}
             <div className={`${styles.formGroup} ${styles.formGridFull}`}>
-              <label className={styles.formLabel}>Image URL</label>
-              <input
-                id="court-image"
-                className={styles.formInput}
-                placeholder="https://..."
-                {...register('imageUrl')}
+              <ImageUpload
+                value={watch('imageUrl')}
+                onChange={(url) => setValue('imageUrl', url)}
+                label="Court Photo"
+                hint="Upload a photo of this court (JPG, PNG, max 5MB)"
               />
               {errors.imageUrl && <p className={styles.formError}>{errors.imageUrl.message}</p>}
             </div>

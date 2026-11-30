@@ -21,3 +21,5 @@ export { Modal } from './Modal';
 
 export { ToastProvider, useToast } from './Toast';
 export type { ToastType } from './Toast';
+
+export { ImageUpload } from './ImageUpload';

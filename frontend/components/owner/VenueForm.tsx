@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { venuesApi } from '@/lib/api';
+import { ImageUpload } from '@/components/ui';
 import type { Venue } from '@/types';
 import styles from './owner.module.css';
 
@@ -20,7 +21,7 @@ const venueSchema = z.object({
   address:     z.string().min(5, 'Address is required'),
   city:        z.string().min(2, 'City is required'),
   description: z.string().optional(),
-  imageUrl:    z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  imageUrl:    z.string().optional().or(z.literal('')),
 });
 
 type VenueFormValues = z.infer<typeof venueSchema>;
@@ -42,6 +43,8 @@ export function VenueForm({ venue, onSuccess, onClose }: VenueFormProps) {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<VenueFormValues>({
     resolver: zodResolver(venueSchema),
@@ -133,14 +136,13 @@ export function VenueForm({ venue, onSuccess, onClose }: VenueFormProps) {
               {errors.city && <p className={styles.formError}>{errors.city.message}</p>}
             </div>
 
-            {/* Image URL */}
-            <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Image URL</label>
-              <input
-                id="venue-image"
-                className={styles.formInput}
-                placeholder="https://..."
-                {...register('imageUrl')}
+            {/* Image Upload */}
+            <div className={`${styles.formGroup} ${styles.formGridFull}`}>
+              <ImageUpload
+                value={watch('imageUrl')}
+                onChange={(url) => setValue('imageUrl', url)}
+                label="Venue Photo"
+                hint="Upload a photo of your venue (JPG, PNG, max 5MB)"
               />
               {errors.imageUrl && <p className={styles.formError}>{errors.imageUrl.message}</p>}
             </div>

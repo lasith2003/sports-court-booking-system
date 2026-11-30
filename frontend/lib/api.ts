@@ -278,6 +278,20 @@ export const reviewsApi = {
   delete: (id: string) => api.delete<{ message: string; id: string }>(`/reviews/${id}`),
 };
 
+// ── Uploads ──────────────────────────────────────────────────────
+
+export const uploadsApi = {
+  upload: (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return api.post<{ url: string; filename: string }>('/uploads', formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+  },
+};
+
 // ── Admin ────────────────────────────────────────────────────────
 
 export const adminApi = {
