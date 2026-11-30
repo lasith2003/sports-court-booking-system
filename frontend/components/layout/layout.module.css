@@ -233,6 +233,26 @@
   background: var(--color-border);
   margin: 0;
 }
+.userDropdownItem {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  transition: background var(--duration-fast), color var(--duration-fast);
+}
+.userDropdownItem:hover {
+  background: hsla(220, 13%, 91%, 0.5);
+  color: var(--color-brand-primary);
+}
 .userDropdownItem_danger {
   width: 100%;
   display: flex;

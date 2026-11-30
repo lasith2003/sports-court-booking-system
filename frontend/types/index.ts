@@ -45,6 +45,15 @@ export interface User {
   updatedAt: string;
 }
 
+export interface UpdateProfilePayload {
+  name: string;
+}
+
+export interface ChangePasswordPayload {
+  currentPassword: string;
+  newPassword: string;
+}
+
 /** Subset returned inside auth responses (no sensitive fields) */
 export interface AuthUser {
   id: string;

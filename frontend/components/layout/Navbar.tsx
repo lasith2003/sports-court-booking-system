@@ -151,6 +151,16 @@ export function Navbar() {
                       <p className={styles.userDropdownEmail}>{user?.email}</p>
                     </div>
                     <div className={styles.userDropdownDivider} />
+                    <Link
+                      href="/profile"
+                      className={styles.userDropdownItem}
+                      onClick={() => setMenuOpen(false)}
+                      role="menuitem"
+                    >
+                      <User size={15} />
+                      Profile & Settings
+                    </Link>
+                    <div className={styles.userDropdownDivider} />
                     <button
                       className={styles.userDropdownItem_danger}
                       onClick={handleLogout}
@@ -211,6 +221,15 @@ export function Navbar() {
         </div>
 
         <nav className={styles.drawerLinks}>
+          {isAuthenticated && (
+            <Link
+              href="/profile"
+              className={`${styles.drawerLink} ${pathname === '/profile' ? styles.drawerLink_active : ''}`}
+            >
+              <User size={16} />
+              Profile & Settings
+            </Link>
+          )}
           {isAuthenticated && navLinks.map((link) => (
             <Link
               key={link.href}

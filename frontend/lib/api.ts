@@ -32,6 +32,8 @@ import type {
   Payment,
   AdminStats,
   User,
+  UpdateProfilePayload,
+  ChangePasswordPayload,
   Review,
   CourtReviewsResponse,
   CreateReviewPayload,
@@ -183,6 +185,12 @@ export const authApi = {
 
 export const usersApi = {
   getMe: () => api.get<User>('/users/me'),
+
+  updateProfile: (payload: UpdateProfilePayload) =>
+    api.patch<User>('/users/me', payload),
+
+  changePassword: (payload: ChangePasswordPayload) =>
+    api.patch<{ message: string }>('/users/me/password', payload),
 
   getAll: () => api.get<User[]>('/users'),
 
