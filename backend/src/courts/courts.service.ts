@@ -164,12 +164,19 @@ export class CourtsService {
     });
 
     const bookedStartTimes = new Set(existingBookings.map((b) => b.startTime));
+    const now = new Date();
 
-    // Mark slots
-    return allSlots.map((slot) => ({
-      ...slot,
-      isAvailable: !bookedStartTimes.has(slot.startTime),
-    }));
+    // Mark slots (check both existing bookings and past time slots)
+    return allSlots.map((slot) => {
+      const slotDateTime = new Date(`${dateStr}T${slot.startTime}:00`);
+      const isPast = slotDateTime <= now;
+      const isBooked = bookedStartTimes.has(slot.startTime);
+
+      return {
+        ...slot,
+        isAvailable: !isBooked && !isPast,
+      };
+    });
   }
 
   // ── Update (venue owner, or admin) ────────────────────────────

@@ -102,7 +102,7 @@ model Booking {
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
-  @@unique([courtId, date, startTime]) // prevents double-booking at DB level
+  @@index([courtId, date, startTime]) // fast lookup for court slots
   @@index([customerId])
 }
 

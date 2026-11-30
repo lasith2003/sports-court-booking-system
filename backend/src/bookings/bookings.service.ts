@@ -75,11 +75,19 @@ export class BookingsService {
           );
         }
 
-        // ── 3. Parse booking date (midnight UTC) ───────────────────
+        // ── 3. Parse booking date & validate slot is not in the past ──
         const parsedDate = new Date(dto.date);
         if (isNaN(parsedDate.getTime())) {
           throw new BadRequestException('Invalid date format. Use YYYY-MM-DD');
         }
+
+        const slotDateTime = new Date(`${dto.date}T${dto.startTime}:00`);
+        if (slotDateTime <= new Date()) {
+          throw new BadRequestException(
+            'Cannot book a slot in the past. Please select an upcoming time slot.',
+          );
+        }
+
         const bookingDate = new Date(
           Date.UTC(
             parsedDate.getFullYear(),

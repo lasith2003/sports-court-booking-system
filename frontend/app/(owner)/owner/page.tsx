@@ -40,7 +40,7 @@ export default function OwnerOverviewPage() {
 
     const load = async () => {
       try {
-        const { data: venueList } = await venuesApi.getAll();
+        const { data: venueList } = await venuesApi.getMyVenues();
         setVenues(venueList);
 
         // Fetch bookings for each venue

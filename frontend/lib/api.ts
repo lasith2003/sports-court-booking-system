@@ -192,6 +192,8 @@ export const usersApi = {
 export const venuesApi = {
   getAll: () => api.get<Venue[]>('/venues'),
 
+  getMyVenues: () => api.get<Venue[]>('/venues/my'),
+
   getOne: (id: string) => api.get<Venue>(`/venues/${id}`),
 
   create: (payload: CreateVenuePayload) =>

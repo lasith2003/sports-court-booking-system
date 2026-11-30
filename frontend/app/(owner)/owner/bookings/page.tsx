@@ -55,7 +55,7 @@ export default function OwnerBookingsPage() {
 
     const load = async () => {
       try {
-        const { data: venues } = await venuesApi.getAll();
+        const { data: venues } = await venuesApi.getMyVenues();
 
         const all: Booking[] = [];
         await Promise.all(

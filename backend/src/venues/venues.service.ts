@@ -32,6 +32,18 @@ export class VenuesService {
     });
   }
 
+  // ── List Owner's own venues ───────────────────────────────────
+  async findMine(ownerId: string) {
+    return this.prisma.venue.findMany({
+      where: { ownerId },
+      include: {
+        courts: true,
+        _count: { select: { courts: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
   // ── Single (public) ───────────────────────────────────────────
   async findOne(id: string) {
     const venue = await this.prisma.venue.findUnique({

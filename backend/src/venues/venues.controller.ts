@@ -39,6 +39,17 @@ export class VenuesController {
     return this.venuesService.findAll(city);
   }
 
+  // ── Protected: My Venues (Venue Owner) ────────────────────────
+  @Get('my')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.VENUE_OWNER)
+  @ApiBearerAuth()
+  @ApiOperation({ summary: '[VENUE_OWNER] Get my own venues' })
+  @ApiResponse({ status: 200, description: 'List of venues belonging to current owner' })
+  findMine(@CurrentUser() user: { id: string }) {
+    return this.venuesService.findMine(user.id);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get a single venue with its courts' })
   @ApiResponse({ status: 200, description: 'Venue details' })

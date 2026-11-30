@@ -68,7 +68,7 @@ export default function MyVenuesPage() {
   const fetchVenues = async () => {
     setLoading(true);
     try {
-      const { data } = await venuesApi.getAll();
+      const { data } = await venuesApi.getMyVenues();
       setVenues(data);
     } catch {
       error('Failed to load venues');

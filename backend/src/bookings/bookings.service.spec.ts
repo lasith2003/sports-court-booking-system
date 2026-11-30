@@ -160,12 +160,28 @@ describe('BookingsService', () => {
   // ─────────────────────────────────────────────────────────────────────────
 
   describe('create()', () => {
+    const futureDate = new Date();
+    futureDate.setDate(futureDate.getDate() + 7);
+    const futureDateStr = futureDate.toISOString().split('T')[0];
+
     const validDto = {
       courtId: COURT_ID,
-      date: '2026-10-01',
+      date: futureDateStr,
       startTime: '09:00',
       endTime: '10:00',
     };
+
+    it('should throw 400 BadRequestException if slot is in the past', async () => {
+      const pastDto = {
+        courtId: COURT_ID,
+        date: '2020-01-01',
+        startTime: '09:00',
+        endTime: '10:00',
+      };
+      await expect(service.create(pastDto, CUSTOMER_ID)).rejects.toThrow(
+        BadRequestException,
+      );
+    });
 
     it('should create a booking and payment for a valid slot', async () => {
       const result = await service.create(validDto, CUSTOMER_ID);
