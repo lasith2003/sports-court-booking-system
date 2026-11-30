@@ -87,7 +87,19 @@ function processQueue(error: unknown, token: string | null) {
 }
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    // Unwrap NestJS TransformInterceptor wrapper: { data: ..., statusCode: ..., message: ... }
+    if (
+      response.data &&
+      typeof response.data === 'object' &&
+      'statusCode' in response.data &&
+      'data' in response.data &&
+      'message' in response.data
+    ) {
+      response.data = response.data.data;
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const originalRequest = error.config as InternalAxiosRequestConfig & {
       _retry?: boolean;
@@ -128,7 +140,7 @@ api.interceptors.response.use(
 
       try {
         // Call refresh endpoint with the refresh token
-        const { data } = await axios.post<AuthResponse>(
+        const rawRefresh = await axios.post(
           `${API_BASE_URL}/auth/refresh`,
           {},
           {
@@ -137,6 +149,11 @@ api.interceptors.response.use(
             },
           },
         );
+
+        const data: AuthResponse =
+          rawRefresh.data?.data && 'accessToken' in rawRefresh.data.data
+            ? rawRefresh.data.data
+            : rawRefresh.data;
 
         // Save new tokens
         setTokens(data.accessToken, data.refreshToken);

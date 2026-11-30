@@ -65,16 +65,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(
     async (payload: LoginPayload) => {
       const { data } = await authApi.login(payload);
+      const resData = (data as any)?.data?.accessToken ? (data as any).data : data;
 
       // Save tokens
-      setTokens(data.accessToken, data.refreshToken);
+      setTokens(resData.accessToken, resData.refreshToken);
 
       // Save user data
       const userData: StoredUser = {
-        id: data.user.id,
-        name: data.user.name,
-        email: data.user.email,
-        role: data.user.role,
+        id: resData.user.id,
+        name: resData.user.name,
+        email: resData.user.email,
+        role: resData.user.role,
       };
       setStoredUser(userData);
       setUser(userData);
@@ -91,16 +92,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (payload: RegisterPayload) => {
       const { data } = await authApi.register(payload);
+      const resData = (data as any)?.data?.accessToken ? (data as any).data : data;
 
       // Save tokens
-      setTokens(data.accessToken, data.refreshToken);
+      setTokens(resData.accessToken, resData.refreshToken);
 
       // Save user data
       const userData: StoredUser = {
-        id: data.user.id,
-        name: data.user.name,
-        email: data.user.email,
-        role: data.user.role,
+        id: resData.user.id,
+        name: resData.user.name,
+        email: resData.user.email,
+        role: resData.user.role,
       };
       setStoredUser(userData);
       setUser(userData);

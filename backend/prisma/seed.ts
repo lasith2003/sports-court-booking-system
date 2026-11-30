@@ -16,6 +16,13 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+import * as path from 'path';
+import * as dotenv from 'dotenv';
+
+// Load environment variables from backend/.env or root .env
+dotenv.config({ path: path.resolve(__dirname, '../.env') });
+dotenv.config();
+
 import { PrismaClient, Role, SportType, BookingStatus, PaymentStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 

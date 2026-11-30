@@ -81,8 +81,15 @@ export default function SearchClient() {
       cleanParams.limit = 24;
 
       const { data } = await courtsApi.search(cleanParams);
-      setCourts(data.data);
-      setTotal(data.total);
+      const courtList = Array.isArray(data)
+        ? data
+        : Array.isArray((data as any)?.data)
+          ? (data as any).data
+          : [];
+      const totalCount =
+        (data as any)?.meta?.total ?? (data as any)?.total ?? courtList.length;
+      setCourts(courtList);
+      setTotal(totalCount);
     } catch {
       setCourts([]);
       setTotal(0);
