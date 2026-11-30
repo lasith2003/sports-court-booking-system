@@ -32,6 +32,9 @@ import type {
   Payment,
   AdminStats,
   User,
+  Review,
+  CourtReviewsResponse,
+  CreateReviewPayload,
 } from '@/types';
 
 // ── Axios Instance ──────────────────────────────────────────────
@@ -253,6 +256,18 @@ export const paymentsApi = {
 
   getByBooking: (bookingId: string) =>
     api.get<Payment>(`/payments/${bookingId}`),
+};
+
+// ── Reviews ──────────────────────────────────────────────────────
+
+export const reviewsApi = {
+  getByCourt: (courtId: string) =>
+    api.get<CourtReviewsResponse>(`/courts/${courtId}/reviews`),
+
+  create: (courtId: string, payload: CreateReviewPayload) =>
+    api.post<Review>(`/courts/${courtId}/reviews`, payload),
+
+  delete: (id: string) => api.delete<{ message: string; id: string }>(`/reviews/${id}`),
 };
 
 // ── Admin ────────────────────────────────────────────────────────

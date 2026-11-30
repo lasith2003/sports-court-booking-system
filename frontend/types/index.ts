@@ -216,8 +216,20 @@ export interface Review {
   courtId: string;
   rating: number; // 1–5
   comment?: string | null;
-  customer?: User;
+  customer?: { id: string; name: string };
   createdAt: string;
+}
+
+export interface CourtReviewsResponse {
+  courtId: string;
+  averageRating: number;
+  totalReviews: number;
+  reviews: Review[];
+}
+
+export interface CreateReviewPayload {
+  rating: number;
+  comment?: string;
 }
 
 // ── Admin Stats ────────────────────────────────────────────────

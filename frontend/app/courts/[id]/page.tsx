@@ -5,37 +5,91 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
-import { courtsApi } from '@/lib/api';
+import { courtsApi, reviewsApi } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import { useToast } from '@/components/ui/Toast';
 import { SPORT_LABELS, SPORT_EMOJIS, SPORT_COLORS, formatPrice, formatTime, formatDate } from '@/lib/utils';
 import { SlotPicker } from '@/components/customer/SlotPicker';
 import type { SlotSelection } from '@/components/customer/SlotPicker';
-import type { Court } from '@/types';
+import type { Court, CourtReviewsResponse } from '@/types';
 import styles from './court.module.css';
 
 export default function CourtDetailPage() {
   const params = useParams();
   const router = useRouter();
   const courtId = params.id as string;
+  const { user } = useAuth();
+  const { success: toastSuccess, error: toastError } = useToast();
 
   const [court, setCourt] = useState<Court | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [selection, setSelection] = useState<SlotSelection | null>(null);
 
-  // ── Fetch court data ──────────────────────────────────────────
+  // Reviews state
+  const [reviewsData, setReviewsData] = useState<CourtReviewsResponse | null>(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  // ── Fetch court data & reviews ────────────────────────────────
+  const fetchReviews = useCallback(() => {
+    if (!courtId) return;
+    reviewsApi
+      .getByCourt(courtId)
+      .then(({ data }) => setReviewsData(data))
+      .catch(() => {});
+  }, [courtId]);
 
   useEffect(() => {
     if (!courtId) return;
     setLoading(true);
     courtsApi
       .getOne(courtId)
-      .then(({ data }) => setCourt(data))
+      .then(({ data }) => {
+        setCourt(data);
+        fetchReviews();
+      })
       .catch(() => setError(true))
       .finally(() => setLoading(false));
-  }, [courtId]);
+  }, [courtId, fetchReviews]);
+
+  // ── Submit Review ─────────────────────────────────────────────
+  const handleReviewSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) {
+      router.push(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      await reviewsApi.create(courtId, {
+        rating: reviewRating,
+        comment: reviewComment.trim() || undefined,
+      });
+      toastSuccess('Review submitted! ⭐');
+      setReviewComment('');
+      fetchReviews();
+    } catch (err: any) {
+      const msg = err.response?.data?.message || 'Failed to submit review';
+      toastError(Array.isArray(msg) ? msg[0] : msg);
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId: string) => {
+    try {
+      await reviewsApi.delete(reviewId);
+      toastSuccess('Review deleted');
+      fetchReviews();
+    } catch {
+      toastError('Failed to delete review');
+    }
+  };
 
   // ── Proceed to checkout ───────────────────────────────────────
 
@@ -194,6 +248,129 @@ export default function CourtDetailPage() {
               onSelectionChange={setSelection}
             />
           </div>
+
+          {/* Divider */}
+          <hr className={styles.divider} />
+
+          {/* Reviews & Ratings Section */}
+          <section className={styles.reviewsSection}>
+            <div className={styles.reviewsHeader}>
+              <h2 className={styles.reviewsTitle}>Ratings & Reviews</h2>
+              <div className={styles.reviewsStats}>
+                <span className={styles.ratingBig}>
+                  ⭐ {reviewsData ? reviewsData.averageRating : 0}
+                </span>
+                <span className={styles.reviewsCountText}>
+                  ({reviewsData?.totalReviews ?? 0}{' '}
+                  {reviewsData?.totalReviews === 1 ? 'review' : 'reviews'})
+                </span>
+              </div>
+            </div>
+
+            {/* Write a review card */}
+            <div className={styles.reviewFormCard}>
+              <h3 className={styles.reviewFormTitle}>Leave a Review</h3>
+              <form onSubmit={handleReviewSubmit}>
+                <div className={styles.starPickerRow}>
+                  <span className={styles.starPickerLabel}>Your Rating:</span>
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      key={star}
+                      type="button"
+                      className={styles.starBtn}
+                      onClick={() => setReviewRating(star)}
+                    >
+                      {star <= reviewRating ? '⭐' : '☆'}
+                    </button>
+                  ))}
+                </div>
+
+                <div style={{ marginTop: '0.75rem' }}>
+                  <textarea
+                    className={styles.reviewTextarea}
+                    placeholder="Share your experience (lighting, court quality, amenities)..."
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    maxLength={500}
+                  />
+                </div>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginTop: '0.75rem',
+                  }}
+                >
+                  <p className={styles.reviewNotice}>
+                    Verified booking required to leave a review.
+                  </p>
+                  <button
+                    type="submit"
+                    className={styles.submitReviewBtn}
+                    disabled={submittingReview}
+                  >
+                    {submittingReview ? 'Submitting...' : 'Post Review'}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Reviews list */}
+            {reviewsData && reviewsData.reviews.length > 0 ? (
+              <div className={styles.reviewList}>
+                {reviewsData.reviews.map((r) => (
+                  <div key={r.id} className={styles.reviewCard}>
+                    <div className={styles.reviewCardHeader}>
+                      <div className={styles.reviewerMeta}>
+                        <div className={styles.reviewerAvatar}>
+                          {(r.customer?.name ?? 'U').charAt(0).toUpperCase()}
+                        </div>
+                        <div>
+                          <div className={styles.reviewerName}>
+                            {r.customer?.name ?? 'Player'}
+                          </div>
+                          <div className={styles.reviewDate}>
+                            {new Date(r.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.75rem',
+                        }}
+                      >
+                        <div>{'⭐'.repeat(r.rating)}</div>
+                        {(user?.id === r.customerId ||
+                          user?.role === 'ADMIN') && (
+                          <button
+                            type="button"
+                            className={styles.deleteReviewBtn}
+                            onClick={() => handleDeleteReview(r.id)}
+                            title="Delete review"
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {r.comment && (
+                      <p className={styles.reviewComment}>{r.comment}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className={styles.noReviews}>
+                No reviews yet. Be the first verified player to review this court!
+              </div>
+            )}
+          </section>
         </div>
 
         {/* ── Right Column: Booking Panel (desktop sticky) ── */}
