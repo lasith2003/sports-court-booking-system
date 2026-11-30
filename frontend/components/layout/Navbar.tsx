@@ -22,6 +22,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { NotificationBell } from './NotificationBell';
 import styles from './layout.module.css';
 
 // ── Nav link definition ───────────────────────────────────────────
@@ -123,8 +124,10 @@ export function Navbar() {
           {/* ── Right section ── */}
           <div className={styles.navRight}>
             {isAuthenticated ? (
-              /* User menu */
-              <div className={styles.userMenu} ref={menuRef}>
+              <>
+                <NotificationBell />
+                {/* User menu */}
+                <div className={styles.userMenu} ref={menuRef}>
                 <button
                   className={styles.userMenuTrigger}
                   onClick={() => setMenuOpen((o) => !o)}
@@ -172,6 +175,7 @@ export function Navbar() {
                   </div>
                 )}
               </div>
+            </>
             ) : (
               /* Auth links */
               <div className={styles.authButtons}>

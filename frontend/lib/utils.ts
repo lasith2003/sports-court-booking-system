@@ -135,3 +135,60 @@ export const STATUS_LABELS: Record<string, string> = {
   CANCELLED: 'Cancelled',
   COMPLETED: 'Completed',
 };
+
+/** Generate a WhatsApp direct share link with formatted booking details */
+export function generateWhatsAppBookingShareUrl(booking: {
+  courtName?: string;
+  venueName?: string;
+  city?: string;
+  sport?: string;
+  date: string;
+  startTime: string;
+  endTime: string;
+  totalPrice?: string | number;
+}): string {
+  const sportEmoji =
+    booking.sport && SPORT_EMOJIS[booking.sport]
+      ? SPORT_EMOJIS[booking.sport]
+      : '🏆';
+  const sportName =
+    booking.sport && SPORT_LABELS[booking.sport]
+      ? SPORT_LABELS[booking.sport]
+      : '';
+
+  const lines = [
+    `${sportEmoji} *CourtHub Booking Confirmed!*`,
+    '',
+    booking.venueName
+      ? `📍 *Venue:* ${booking.venueName}${booking.city ? `, ${booking.city}` : ''}`
+      : '',
+    booking.courtName
+      ? `🏟️ *Court:* ${booking.courtName}${sportName ? ` (${sportName})` : ''}`
+      : '',
+    `📅 *Date:* ${formatDate(booking.date)}`,
+    `⏰ *Time:* ${formatTime(booking.startTime)} - ${formatTime(booking.endTime)}`,
+    booking.totalPrice ? `💵 *Amount:* ${formatPrice(booking.totalPrice)}` : '',
+    '',
+    'See you on the court! 🔥',
+  ].filter(Boolean);
+
+  const text = encodeURIComponent(lines.join('\n'));
+  return `https://wa.me/?text=${text}`;
+}
+
+/** Format ISO date string to relative time (e.g. "Just now", "5m ago", "2h ago", "1d ago") */
+export function formatRelativeTime(dateStr: string): string {
+  const now = new Date().getTime();
+  const date = new Date(dateStr).getTime();
+  const diffInSeconds = Math.max(0, Math.floor((now - date) / 1000));
+
+  if (diffInSeconds < 60) return 'Just now';
+  const diffInMinutes = Math.floor(diffInSeconds / 60);
+  if (diffInMinutes < 60) return `${diffInMinutes}m ago`;
+  const diffInHours = Math.floor(diffInMinutes / 60);
+  if (diffInHours < 24) return `${diffInHours}h ago`;
+  const diffInDays = Math.floor(diffInHours / 24);
+  if (diffInDays < 7) return `${diffInDays}d ago`;
+  return new Date(dateStr).toLocaleDateString('en-LK', { month: 'short', day: 'numeric' });
+}
+

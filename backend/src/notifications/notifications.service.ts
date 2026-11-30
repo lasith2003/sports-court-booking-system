@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { PrismaService } from '../prisma/prisma.service';
 import * as nodemailer from 'nodemailer';
 import {
   bookingConfirmedTemplate,
@@ -20,7 +21,10 @@ export class NotificationsService {
   private readonly transporter: nodemailer.Transporter;
   private readonly fromAddress: string;
 
-  constructor(private readonly config: ConfigService) {
+  constructor(
+    private readonly config: ConfigService,
+    private readonly prisma: PrismaService,
+  ) {
     // ── SMTP Transporter Configuration ────────────────────────────
     // Uses environment variables so the same code works in:
     //   - Development: Mailtrap (catches emails, no real delivery)
@@ -113,5 +117,77 @@ export class NotificationsService {
   ): Promise<void> {
     const { subject, html } = paymentReceivedTemplate(ctx);
     await this.sendMail(to, subject, html);
+  }
+
+  // ── In-App Notifications ──────────────────────────────────────
+
+  /**
+   * Persists an in-app notification to the database for a user.
+   */
+  async createInApp(data: {
+    userId: string;
+    title: string;
+    message: string;
+    type: string;
+    link?: string;
+  }) {
+    try {
+      return await this.prisma.notification.create({
+        data: {
+          userId: data.userId,
+          title: data.title,
+          message: data.message,
+          type: data.type,
+          link: data.link,
+        },
+      });
+    } catch (err) {
+      this.logger.error(
+        `Failed to create in-app notification: ${(err as Error).message}`,
+      );
+    }
+  }
+
+  /**
+   * Get user's notifications and unread count.
+   */
+  async findMyNotifications(userId: string) {
+    const [notifications, unreadCount] = await Promise.all([
+      this.prisma.notification.findMany({
+        where: { userId },
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+      }),
+      this.prisma.notification.count({
+        where: { userId, isRead: false },
+      }),
+    ]);
+
+    return {
+      unreadCount,
+      notifications,
+    };
+  }
+
+  /**
+   * Mark a single notification as read.
+   */
+  async markAsRead(id: string, userId: string) {
+    await this.prisma.notification.updateMany({
+      where: { id, userId },
+      data: { isRead: true },
+    });
+    return { success: true };
+  }
+
+  /**
+   * Mark all unread notifications as read.
+   */
+  async markAllAsRead(userId: string) {
+    await this.prisma.notification.updateMany({
+      where: { userId, isRead: false },
+      data: { isRead: true },
+    });
+    return { success: true };
   }
 }

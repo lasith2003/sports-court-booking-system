@@ -48,10 +48,11 @@ model User {
   password     String
   role         Role      @default(CUSTOMER)
   refreshToken String?
-  venues       Venue[]
-  bookings     Booking[]
-  reviews      Review[]
-  createdAt    DateTime  @default(now())
+  venues        Venue[]
+  bookings      Booking[]
+  reviews       Review[]
+  notifications Notification[]
+  createdAt     DateTime       @default(now())
   updatedAt    DateTime  @updatedAt
 }
 
@@ -125,4 +126,18 @@ model Review {
   rating     Int // 1–5
   comment    String?
   createdAt  DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String
+  title     String
+  message   String
+  type      String // BOOKING_CONFIRMED, BOOKING_CANCELLED, NEW_BOOKING, PAYMENT_RECEIVED
+  link      String? // e.g. "/bookings"
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId, isRead])
 }

@@ -263,7 +263,7 @@ export class BookingsService {
     // Fetch court + venue details for notification
     const courtDetails = await this.prisma.court.findUnique({
       where: { id: booking.courtId },
-      include: { venue: { select: { name: true } } },
+      include: { venue: { select: { name: true, ownerId: true } } },
     });
 
     // Cancel booking + refund payment in a transaction
@@ -283,7 +283,7 @@ export class BookingsService {
       return cancelledBooking;
     });
 
-    // ── Fire-and-forget: Cancellation email notification ─────────
+    // ── Fire-and-forget: Cancellation email + in-app notification ─────────
     if (customer && courtDetails) {
       void this.notifications.sendBookingCancelled(customer.email, {
         customerName: customer.name,
@@ -295,6 +295,26 @@ export class BookingsService {
         bookingId: booking.id,
         refundStatus: booking.payment ? 'REFUNDED' : 'NO_REFUND',
       });
+
+      // In-App Notification to Customer
+      void this.notifications.createInApp({
+        userId: booking.customerId,
+        title: '⚠️ Booking Cancelled',
+        message: `Your booking for ${courtDetails.name} at ${courtDetails.venue.name} has been cancelled.${booking.payment ? ' Refund has been initiated.' : ''}`,
+        type: 'BOOKING_CANCELLED',
+        link: '/bookings',
+      });
+
+      // In-App Notification to Venue Owner
+      if (courtDetails.venue.ownerId) {
+        void this.notifications.createInApp({
+          userId: courtDetails.venue.ownerId,
+          title: '⚠️ Booking Cancelled',
+          message: `Booking for ${courtDetails.name} on ${booking.date.toISOString().split('T')[0]} (${booking.startTime}) was cancelled. The slot is now available.`,
+          type: 'BOOKING_CANCELLED',
+          link: '/owner/bookings',
+        });
+      }
     }
 
     return cancelled;

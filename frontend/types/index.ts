@@ -260,6 +260,24 @@ export interface AdminStats {
   };
 }
 
+// ── Notifications ──────────────────────────────────────────────
+
+export interface Notification {
+  id: string;
+  userId: string;
+  title: string;
+  message: string;
+  type: string;
+  link?: string | null;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface NotificationsResponse {
+  unreadCount: number;
+  notifications: Notification[];
+}
+
 // ── API Error Response ─────────────────────────────────────────
 
 export interface ApiError {

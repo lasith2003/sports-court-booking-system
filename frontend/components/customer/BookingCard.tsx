@@ -6,7 +6,16 @@
 'use client';
 
 import Image from 'next/image';
-import { SPORT_EMOJIS, SPORT_LABELS, SPORT_COLORS, STATUS_LABELS, formatPrice, formatDate, formatTime } from '@/lib/utils';
+import {
+  SPORT_EMOJIS,
+  SPORT_LABELS,
+  SPORT_COLORS,
+  STATUS_LABELS,
+  formatPrice,
+  formatDate,
+  formatTime,
+  generateWhatsAppBookingShareUrl,
+} from '@/lib/utils';
 import type { Booking, BookingStatus } from '@/types';
 import styles from './customer.module.css';
 
@@ -114,6 +123,27 @@ export function BookingCard({ booking, onCancel, index = 0 }: BookingCardProps) 
       {/* ── Actions ── */}
       <div className={styles.bookingActions}>
         <span className={styles.bookingPrice}>{formatPrice(booking.totalPrice)}</span>
+
+        {(booking.status === 'CONFIRMED' || booking.status === 'COMPLETED') && (
+          <a
+            href={generateWhatsAppBookingShareUrl({
+              courtName: court?.name,
+              venueName: court?.venue?.name,
+              city: court?.venue?.city,
+              sport: court?.sportType,
+              date: String(booking.date),
+              startTime: booking.startTime,
+              endTime: booking.endTime,
+              totalPrice: booking.totalPrice,
+            })}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.whatsappBtn}
+            title="Share booking details with your team on WhatsApp"
+          >
+            💬 WhatsApp
+          </a>
+        )}
 
         {isCancellable && !isPast && (
           <button

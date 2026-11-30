@@ -136,6 +136,7 @@ describe('BookingsService', () => {
   const mockNotifications = {
     sendBookingConfirmed: jest.fn(),
     sendBookingCancelled: jest.fn(),
+    createInApp: jest.fn().mockResolvedValue({}),
   };
 
   async function buildService(prismaMock = makePrismaMock()) {

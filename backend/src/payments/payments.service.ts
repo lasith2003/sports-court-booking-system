@@ -77,7 +77,7 @@ export class PaymentsService {
         include: {
           court: {
             include: {
-              venue: { select: { id: true, name: true, city: true } },
+              venue: { select: { id: true, name: true, city: true, ownerId: true } },
             },
           },
           payment: true,
@@ -110,6 +110,25 @@ export class PaymentsService {
       // Send both emails — booking confirmation + payment receipt
       void this.notifications.sendBookingConfirmed(customer.email, ctx);
       void this.notifications.sendPaymentReceived(customer.email, ctx);
+
+      // Trigger In-App Notifications
+      void this.notifications.createInApp({
+        userId: customerId,
+        title: '🎉 Booking Confirmed!',
+        message: `Your booking for ${updatedBooking.court.name} at ${updatedBooking.court.venue.name} is confirmed for ${ctx.date} (${ctx.startTime} - ${ctx.endTime}).`,
+        type: 'BOOKING_CONFIRMED',
+        link: '/bookings',
+      });
+
+      if (updatedBooking.court.venue.ownerId) {
+        void this.notifications.createInApp({
+          userId: updatedBooking.court.venue.ownerId,
+          title: '💰 New Booking Received!',
+          message: `${customer.name} booked ${updatedBooking.court.name} for ${ctx.date} (${ctx.startTime} - ${ctx.endTime}).`,
+          type: 'NEW_BOOKING',
+          link: '/owner/bookings',
+        });
+      }
     }
 
     return {

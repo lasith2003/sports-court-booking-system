@@ -37,6 +37,8 @@ import type {
   Review,
   CourtReviewsResponse,
   CreateReviewPayload,
+  Notification,
+  NotificationsResponse,
 } from '@/types';
 
 // ── Axios Instance ──────────────────────────────────────────────
@@ -290,6 +292,18 @@ export const uploadsApi = {
       },
     });
   },
+};
+
+// ── Notifications ────────────────────────────────────────────────
+
+export const notificationsApi = {
+  getMine: () => api.get<NotificationsResponse>('/notifications'),
+
+  markAsRead: (id: string) =>
+    api.patch<{ success: boolean }>(`/notifications/${id}/read`),
+
+  markAllAsRead: () =>
+    api.patch<{ success: boolean }>('/notifications/read-all'),
 };
 
 // ── Admin ────────────────────────────────────────────────────────
