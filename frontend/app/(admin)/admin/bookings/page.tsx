@@ -12,6 +12,7 @@ import { adminApi } from '@/lib/api';
 import { Role } from '@/types';
 import type { Booking } from '@/types';
 import { Spinner } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import { formatPrice } from '@/lib/utils';
 import styles from '@/components/admin/admin.module.css';
 
@@ -37,11 +38,13 @@ function statusBadgeClass(status: string) {
 
 export default function AdminBookingsPage() {
   const { isLoading: authLoading } = useRequireRole([Role.ADMIN]);
+  const { toast } = useToast();
 
   const [bookings, setBookings]   = useState<Booking[]>([]);
   const [loading, setLoading]     = useState(true);
   const [error, setError]         = useState<string | null>(null);
   const [filter, setFilter]       = useState<StatusFilter>('ALL');
+  const [search, setSearch]       = useState('');
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
@@ -62,9 +65,26 @@ export default function AdminBookingsPage() {
   }, [authLoading, fetchBookings]);
 
   const filtered = useMemo(() => {
-    if (filter === 'ALL') return bookings;
-    return bookings.filter((b) => b.status === filter);
-  }, [bookings, filter]);
+    return bookings.filter((b) => {
+      const matchStatus = filter === 'ALL' || b.status === filter;
+      const q = search.toLowerCase();
+      const courtName = (b.court as { name?: string })?.name?.toLowerCase() ?? '';
+      const venueName = (b.court as { venue?: { name?: string } })?.venue?.name?.toLowerCase() ?? '';
+      const customerName = (b.customer as { name?: string })?.name?.toLowerCase() ?? '';
+      const customerEmail = (b.customer as { email?: string })?.email?.toLowerCase() ?? '';
+      const bookingId = b.id.toLowerCase();
+
+      const matchSearch =
+        !q ||
+        courtName.includes(q) ||
+        venueName.includes(q) ||
+        customerName.includes(q) ||
+        customerEmail.includes(q) ||
+        bookingId.includes(q);
+
+      return matchStatus && matchSearch;
+    });
+  }, [bookings, filter, search]);
 
   const handleCancel = async (id: string) => {
     try {
@@ -74,8 +94,9 @@ export default function AdminBookingsPage() {
         prev.map((b) => (b.id === id ? { ...b, status: data.booking?.status ?? 'CANCELLED' } : b))
       );
       setConfirmId(null);
+      toast('success', 'Booking Cancelled', `Booking #${id.slice(0, 8)} has been cancelled.`);
     } catch {
-      alert('Failed to cancel booking');
+      toast('error', 'Cancellation Failed', 'Failed to cancel booking.');
     } finally {
       setCancelling(null);
     }
@@ -127,6 +148,21 @@ export default function AdminBookingsPage() {
             </span>
           </button>
         ))}
+      </div>
+
+      {/* ── Search Bar ───────────────────────────────────────────── */}
+      <div className={styles.searchBar}>
+        <input
+          id="booking-search"
+          type="text"
+          className={styles.searchInput}
+          placeholder="Search by customer, venue, court, or booking ID…"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <span style={{ color: 'var(--color-text-muted)', fontSize: '0.85rem' }}>
+          {filtered.length} result{filtered.length !== 1 ? 's' : ''}
+        </span>
       </div>
 
       {/* ── Table ────────────────────────────────────────────────── */}

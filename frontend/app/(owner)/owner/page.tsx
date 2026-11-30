@@ -9,6 +9,7 @@ import { useState, useEffect } from 'react';
 import { useRequireRole } from '@/hooks/useRequireRole';
 import { venuesApi, bookingsApi } from '@/lib/api';
 import { StatCard } from '@/components/owner/StatCard';
+import { OwnerScheduleCalendar } from '@/components/owner/OwnerScheduleCalendar';
 import { Role } from '@/types';
 import type { Venue, Booking } from '@/types';
 import { formatPrice, formatDate, formatTime } from '@/lib/utils';
@@ -121,6 +122,9 @@ export default function OwnerOverviewPage() {
           color="hsl(45, 90%, 55%)"
         />
       </div>
+
+      {/* Daily Schedule & Occupancy Calendar */}
+      <OwnerScheduleCalendar venues={venues} bookings={bookings} />
 
       {/* Recent Bookings */}
       <div className={styles.sectionCard}>

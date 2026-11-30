@@ -7,10 +7,11 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useRequireRole } from '@/hooks/useRequireRole';
-import { adminApi } from '@/lib/api';
+import { adminApi, usersApi } from '@/lib/api';
 import { Role } from '@/types';
 import type { User } from '@/types';
 import { Spinner } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import styles from '@/components/admin/admin.module.css';
 
 type RoleFilter = 'ALL' | 'ADMIN' | 'VENUE_OWNER' | 'CUSTOMER';
@@ -35,6 +36,7 @@ function roleLabel(role: string) {
 
 export default function AdminUsersPage() {
   const { isLoading: authLoading } = useRequireRole([Role.ADMIN]);
+  const { toast } = useToast();
 
   const [users, setUsers]       = useState<(User & { _count?: { bookings: number } })[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -42,6 +44,7 @@ export default function AdminUsersPage() {
   const [filter, setFilter]     = useState<RoleFilter>('ALL');
   const [search, setSearch]     = useState('');
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
   const fetchUsers = useCallback(async () => {
@@ -71,14 +74,31 @@ export default function AdminUsersPage() {
     });
   }, [users, filter, search]);
 
+  const handleRoleChange = async (userId: string, newRole: string) => {
+    try {
+      setUpdatingId(userId);
+      await usersApi.updateRole(userId, newRole);
+      setUsers((prev) =>
+        prev.map((u) => (u.id === userId ? { ...u, role: newRole as Role } : u))
+      );
+      toast('success', 'Role Updated', `User role changed to ${roleLabel(newRole)}.`);
+    } catch {
+      toast('error', 'Update Failed', 'Failed to update user role.');
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   const handleDelete = async (id: string) => {
+    const userToDelete = users.find((u) => u.id === id);
     try {
       setDeleting(id);
       await adminApi.deleteUser(id);
       setUsers((prev) => prev.filter((u) => u.id !== id));
       setConfirmId(null);
+      toast('success', 'User Deleted', `${userToDelete?.name ?? 'User'} has been removed.`);
     } catch {
-      alert('Failed to delete user');
+      toast('error', 'Delete Failed', 'Failed to delete user.');
     } finally {
       setDeleting(null);
     }
@@ -173,9 +193,17 @@ export default function AdminUsersPage() {
                     </div>
                   </td>
                   <td>
-                    <span className={`${styles.badge} ${roleBadge(user.role)}`}>
-                      {roleLabel(user.role)}
-                    </span>
+                    <select
+                      className={`${styles.roleSelect} ${roleBadge(user.role)}`}
+                      value={user.role}
+                      onChange={(e) => handleRoleChange(user.id, e.target.value)}
+                      disabled={updatingId === user.id}
+                      aria-label="Change user role"
+                    >
+                      <option value="CUSTOMER">Customer</option>
+                      <option value="VENUE_OWNER">Venue Owner</option>
+                      <option value="ADMIN">Admin</option>
+                    </select>
                   </td>
                   <td className={styles.cellPrimary}>
                     {(user as User & { _count?: { bookings: number } })._count?.bookings ?? 0}

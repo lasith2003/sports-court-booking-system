@@ -12,6 +12,7 @@ import { adminApi } from '@/lib/api';
 import { Role } from '@/types';
 import type { Venue } from '@/types';
 import { Spinner } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import styles from '@/components/admin/admin.module.css';
 
 type VenueWithMeta = Venue & {
@@ -21,6 +22,7 @@ type VenueWithMeta = Venue & {
 
 export default function AdminVenuesPage() {
   const { isLoading: authLoading } = useRequireRole([Role.ADMIN]);
+  const { toast } = useToast();
 
   const [venues, setVenues]     = useState<VenueWithMeta[]>([]);
   const [loading, setLoading]   = useState(true);
@@ -56,13 +58,15 @@ export default function AdminVenuesPage() {
   }, [venues, search]);
 
   const handleDelete = async (id: string) => {
+    const venueToDelete = venues.find((v) => v.id === id);
     try {
       setDeleting(id);
       await adminApi.deleteVenue(id);
       setVenues((prev) => prev.filter((v) => v.id !== id));
       setConfirmId(null);
+      toast('success', 'Venue Deleted', `${venueToDelete?.name ?? 'Venue'} has been removed.`);
     } catch {
-      alert('Failed to delete venue');
+      toast('error', 'Delete Failed', 'Failed to delete venue.');
     } finally {
       setDeleting(null);
     }
